@@ -43,7 +43,7 @@ const PRJ=[
  ['job_hunter','Job search assistant: collects vacancies, ranks them against your CV, tracks replies from Gmail.',['FastAPI','SQLite','LLM']],
  ['rag-from-scratch','RAG over technical docs without frameworks. Retrieval eval: hit@3 100%, MRR 0.89.',['e5','ChromaDB','Ollama']],
  ['web-psql','Real psql in the browser over WebSocket and Redis Streams. Own database copy per tab in ~50 ms.',['WebSocket','Redis','pty']]];
-const NOW=[['writing','Postgres internals and reliability on dev.to'],['building','rag-from-scratch: hybrid search, eval in CI'],['open to','senior backend roles, remote or hybrid in Serbia']];
+const NOW=[['open to','senior software engineer positions'],['writing','PostgreSQL and backend deep-dives on dev.to'],['building','job_hunter and rag-from-scratch, in the open']];
 const BTN=[['LinkedIn','in'],['dev.to','dev'],['Telegram','tg']];
 const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function hero(C,W){

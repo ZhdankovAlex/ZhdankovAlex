@@ -35,7 +35,7 @@
   <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="img/now-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="img/now-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="img/now-dark.svg">
-  <img src="img/now-light.svg" width="100%" alt="Now: writing about Postgres internals and reliability on dev.to; building rag-from-scratch; open to senior backend roles, remote or hybrid in Serbia.">
+  <img src="img/now-light.svg" width="100%" alt="Now: open to senior software engineer positions; writing PostgreSQL and backend deep-dives on dev.to; building job_hunter and rag-from-scratch.">
 </picture>
 
 <picture>
