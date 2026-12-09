@@ -1,5 +1,5 @@
 // Draws the profile README blocks as SVG files into img/. Run: node draw.js
-// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-1..3.gif, fonts/*.woff2, assets/projects.json
+// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-run.gif, fonts/*.woff2, assets/projects.json
 const fs=require('fs'),path=require('path');
 const file=p=>path.join(__dirname,p);
 const uri=(p,mime)=>'data:'+mime+';base64,'+fs.readFileSync(file(p)).toString('base64');
@@ -16,8 +16,8 @@ const WK=Math.min(52,Math.max(12,Math.floor((last-firstActive)/(7*864e5))+1));
 let REPOS={};try{REPOS=JSON.parse(fs.readFileSync(file('assets/projects.json'),'utf8'))}catch{}
 const ago=iso=>{const d=Math.max(0,Math.floor((last-Date.parse(iso))/864e5));return d===0?'today':d===1?'yesterday':d+' days ago'};
 const meta=n=>{const r=REPOS[n];return r?(r.stars?r.stars+(r.stars===1?' star · ':' stars · '):'')+'updated '+ago(r.pushed):''};
-// one of the three pet GIFs per day
-const GIF=uri('assets/sheltie-'+(Math.floor(last/864e5)%3+1)+'.gif','image/gif');
+// the pet: pixel-art run cycle with a transparent background, 224x210
+const GIF=uri('assets/sheltie-run.gif','image/gif');
 const dayAt=i=>new Date(last.getTime()+(i-dow-(WK-1)*7)*864e5);
 const start=dayAt(0);
 const HEAT=Array.from({length:WK},(_,w)=>Array.from({length:7},(_,d)=>{const day=dayAt(w*7+d);return day>last?null:DATA[iso(day)]||0}));
@@ -141,7 +141,7 @@ function now(C,W){
  return box(W,y+(ph?16:22),'What I am doing now',b,C);
 }
 function pets(C,W){
- const ph=W<500,p=ph?20:32,fs=ph?12:14,ch=fs*.6,iw=ph?150:156,ih=iw*4/3;
+ const ph=W<500,p=ph?20:32,fs=ph?12:14,ch=fs*.6,iw=ph?170:190,ih=iw*210/224;
  const img=x=>`<image href="${GIF}" x="${x}" y="14" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`;
  let b=img(ph?(W-iw)/2:W-p-iw),y=ph?14+ih+26:42;
  b+=prompt(p,y,'SELECT name FROM pets;',C,fs);y+=22;
