@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Draws the profile README images. The only dependency cuts fonts down to the characters used.",
+  "scripts": {"draw": "node draw.js"},
+  "dependencies": {"subset-font": "^2.4.0"}
+}

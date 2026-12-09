@@ -1,5 +1,5 @@
 // Draws the profile README blocks as SVG files into img/. Run: node draw.js
-// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-1..3.gif, assets/fonts/*.woff2
+// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-1..3.gif, fonts/*.woff2
 const fs=require('fs'),path=require('path');
 const file=p=>path.join(__dirname,p);
 const uri=(p,mime)=>'data:'+mime+';base64,'+fs.readFileSync(file(p)).toString('base64');
@@ -155,20 +155,32 @@ function pets(C,W){
 const CSS='@media(prefers-reduced-motion:no-preference){.cur{animation:b 1.1s steps(1) infinite}@keyframes b{50%{opacity:0}}}';
 // standalone SVG needs a namespace and an intrinsic size
 const fix=s=>s.replace(/^<svg viewBox="0 0 ([\d.]+) ([\d.]+)"( width="\d+" height="\d+")?/,(m,w,h,size)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${size||` width="${w}" height="${h}"`}`);
-// an SVG shown as <img> cannot load web fonts, so each file carries the subsets it uses
-const FONTS=[['JetBrains Mono',400,'jetbrains-mono-400'],['JetBrains Mono',600,'jetbrains-mono-600'],['Inter',400,'inter-400'],['Inter',500,'inter-500'],['Inter Tight',700,'inter-tight-700']]
- .map(([family,weight,name])=>({use:'font-family="'+family+',',css:"@font-face{font-family:'"+family+"';font-weight:"+weight+';src:url('+uri('assets/fonts/'+name+'.woff2','font/woff2')+") format('woff2')}"}));
-const save=(name,svg)=>{
- const css=FONTS.filter(f=>svg.includes(f.use)).map(f=>f.css).join('')+(svg.includes('class="cur"')?CSS:'');
+// An SVG shown as <img> cannot load web fonts, so each file carries the fonts it uses, cut down to
+// the characters of that file. The cutting needs the npm package subset-font (the nightly Action installs it);
+// without it the whole font files from fonts/ are embedded, which works but is bigger.
+let subsetFont=null;
+const FONTS=[['JetBrains Mono',400,'jetbrains-mono-400'],['JetBrains Mono',600,'jetbrains-mono-600'],['Inter',400,'inter-400'],['Inter',500,'inter-500'],['Inter Tight',700,'inter-tight-700']];
+const cut=new Map();
+async function face(family,weight,name,chars){
+ const src=fs.readFileSync(file('fonts/'+name+'.woff2'));let buf=src;
+ if(subsetFont){const key=name+chars;if(!cut.has(key))cut.set(key,subsetFont(src,chars,{targetFormat:'woff2'}).catch(e=>{console.warn('subset failed for',name,e.message);return src}));buf=await cut.get(key)}
+ return "@font-face{font-family:'"+family+"';font-weight:"+weight+';src:url(data:font/woff2;base64,'+Buffer.from(buf).toString('base64')+") format('woff2')}";
+}
+const textOf=svg=>[...new Set([...svg.matchAll(/>([^<>]+)</g)].map(m=>m[1]).join('').replace(/&lt;/g,'<').replace(/&amp;/g,'&').replace(/&quot;/g,'"'))].sort().join('');
+const save=async(name,svg)=>{
+ const chars=textOf(svg),css=(await Promise.all(FONTS.filter(f=>svg.includes('font-family="'+f[0]+',')).map(f=>face(...f,chars)))).join('')+(svg.includes('class="cur"')?CSS:'');
  fs.writeFileSync(file('img/'+name+'.svg'),fix(svg).replace('>',()=>'><style>'+css+'</style>'));
 };
 const split=s=>s.split(/(?=<svg )/);
 const slug=['linkedin','devto','telegram'];
+(async()=>{
 fs.mkdirSync(file('img'),{recursive:true});
+try{const m=await import('subset-font');subsetFont=m.default||m}catch{console.warn('subset-font not installed: embedding whole font files')}
 for(const [theme,C] of Object.entries(PAL)){
  for(const [suffix,W] of [['',840],['-phone',400]])
-  for(const [name,draw] of Object.entries({hero,results,activity,now,pets}))save(name+suffix+'-'+theme,draw(C,W));
- split(buttons(C)).forEach((s,i)=>save('button-'+slug[i]+'-'+theme,s));
- split(projects(C)).forEach((s,i)=>{save('project-'+PRJ[i][0]+'-'+theme,s);
-  save('project-'+PRJ[i][0]+'-phone-'+theme,s.replace('viewBox="0 0 272 210"','viewBox="0 0 272 210" width="400" height="309"'))});
+  for(const [name,draw] of Object.entries({hero,results,activity,now,pets}))await save(name+suffix+'-'+theme,draw(C,W));
+ for(const [i,s] of split(buttons(C)).entries())await save('button-'+slug[i]+'-'+theme,s);
+ for(const [i,s] of split(projects(C)).entries()){await save('project-'+PRJ[i][0]+'-'+theme,s);
+  await save('project-'+PRJ[i][0]+'-phone-'+theme,s.replace('viewBox="0 0 272 210"','viewBox="0 0 272 210" width="400" height="309"'))}
 }
+})();
