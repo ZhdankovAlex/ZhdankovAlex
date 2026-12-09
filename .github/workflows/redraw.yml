@@ -1,0 +1,35 @@
+name: Redraw profile
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  redraw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the font cutter
+        run: npm install --no-audit --no-fund
+      - name: Fetch contributions and project stats
+        run: node fetch.js
+        env:
+          # PROFILE_TOKEN (a personal token) also counts private contributions; without it only public ones show
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Draw images
+        run: node draw.js
+      - name: Commit changes
+        run: |
+          git add assets/activity.json assets/projects.json img
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw profile images"
+          git push

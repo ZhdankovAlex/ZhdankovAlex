@@ -1,5 +1,5 @@
 // Draws the profile README blocks as SVG files into img/. Run: node draw.js
-// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-1..3.gif, fonts/*.woff2
+// Data: assets/activity.json ({"YYYY-MM-DD": contributions}), assets/face.png, assets/sheltie-1..3.gif, fonts/*.woff2, assets/projects.json
 const fs=require('fs'),path=require('path');
 const file=p=>path.join(__dirname,p);
 const uri=(p,mime)=>'data:'+mime+';base64,'+fs.readFileSync(file(p)).toString('base64');
@@ -9,9 +9,13 @@ const FACE=uri('assets/face.png','image/png');
 const DATA=JSON.parse(fs.readFileSync(file('assets/activity.json'),'utf8'));
 const iso=d=>d.toISOString().slice(0,10);
 const last=new Date(Object.keys(DATA).sort().pop()+'T00:00:00Z'),dow=(last.getUTCDay()+6)%7;
-// the window starts at 12 weeks and grows by one a week up to a year, then slides
-const FIRST_WEEK=Date.parse('2026-09-21T00:00:00Z');
-const WK=Math.min(52,Math.max(12,Math.floor((last-FIRST_WEEK)/(7*864e5))+1));
+// the window starts at the first active day, is at least 12 and at most 52 weeks wide
+const firstActive=new Date(Object.keys(DATA).sort().find(d=>DATA[d]>0)+'T00:00:00Z');
+const WK=Math.min(52,Math.max(12,Math.floor((last-firstActive)/(7*864e5))+1));
+// stars and last push of the project cards (written by fetch.js); cards work without it
+let REPOS={};try{REPOS=JSON.parse(fs.readFileSync(file('assets/projects.json'),'utf8'))}catch{}
+const ago=iso=>{const d=Math.max(0,Math.floor((last-Date.parse(iso))/864e5));return d===0?'today':d===1?'yesterday':d+' days ago'};
+const meta=n=>{const r=REPOS[n];return r?(r.stars?r.stars+(r.stars===1?' star · ':' stars · '):'')+'updated '+ago(r.pushed):''};
 // one of the three pet GIFs per day
 const GIF=uri('assets/sheltie-'+(Math.floor(last/864e5)%3+1)+'.gif','image/gif');
 const dayAt=i=>new Date(last.getTime()+(i-dow-(WK-1)*7)*864e5);
@@ -100,7 +104,7 @@ function projects(C){
  return PRJ.map(([n,d,t])=>{let x0=20;
   const tags=t.map(g=>{const w=g.length*7+16,r=`<rect x="${x0}" y="168" width="${w}" height="22" rx="11" fill="${C.track}"/>`+tx(x0+w/2,183,g,{f:M,s:11,c:C.dim,a:'middle'});x0+=w+6;return r}).join('');
   return box(272,210,n,`<rect x="20" y="22" width="26" height="26" rx="7" fill="${C.acc}"/>`+tx(33,40,n[0],{f:M,w:600,s:13,c:C.on,a:'middle'})+tx(56,41,n,{f:M,w:600,s:15,c:C.ink})
-   +wrap(d,34).map((l,i)=>tx(20,78+i*19,l,{s:13,c:C.dim})).join('')+tags,C)}).join('');
+   +wrap(d,34).map((l,i)=>tx(20,78+i*19,l,{s:13,c:C.dim})).join('')+tx(20,156,meta(n),{f:M,s:11,c:C.mute})+tags,C)}).join('');
 }
 
 function activity(C,W){
