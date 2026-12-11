@@ -32,6 +32,8 @@ const tx=(x,y,t,o)=>`<text x="${x}" y="${y}" font-family="${o.f||S}" font-size="
 const wrap=(t,n)=>{const out=[];let l='';for(const x of String(t).split(' ')){if(l&&(l+' '+x).length>n){out.push(l);l=x}else l=l?l+' '+x:x}out.push(l);return out};
 const box=(W,H,label,body,C)=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><rect width="${W}" height="${H}" rx="14" fill="${C.bg}"/><rect x=".5" y=".5" width="${W-1}" height="${H-1}" rx="14" fill="none" stroke="${C.edge}"/>${body}</svg>`;
 const prompt=(x,y,q,C,s)=>`<text x="${x}" y="${y}" font-family="${M}" font-size="${s}" fill="${C.acc}">alex=#<tspan fill="${C.ink}"> ${esc(q)}</tspan></text>`;
+// expanded output (\gx) as psql prints it: "-[ RECORD 1 ]" padded with dashes to the width of the widest row
+const recHead=(x,y,rows,maxCh,C,s)=>{const kw=Math.max(...rows.map(r=>r[0].length)),w=Math.min(maxCh,kw+3+Math.max(...rows.map(r=>r[1].length))),h='-[ RECORD 1 ]';return tx(x,y,h+'-'.repeat(Math.max(0,w-h.length)),{f:M,s,c:C.mute})};
 
 // content
 const ME={name:'Alex Zhdankov',tag:'I build systems that survive restarts, outages and bad networks. My sheltie makes sure I survive them too.',
@@ -57,8 +59,8 @@ function hero(C,W){
  b+=tx(p,y,ME.name,{f:T,w:700,s:ns,c:C.ink});y+=ph?28:30;
  for(const l of wrap(ME.tag,ph?36:64)){b+=tx(p+2,y,l,{s:ph?14:17,c:C.dim});y+=ph?20:22}
  y+=ph?18:22;
- b+=prompt(p,y,ph?'SELECT * FROM engineers;':"SELECT * FROM engineers WHERE name = 'Alex';",C,fs);y+=24;
- b+=`<line x1="${p}" x2="${W-p}" y1="${y-4}" y2="${y-4}" stroke="${C.edge}"/><text x="${p}" y="${y}" font-family="${M}" font-size="${fs-2}" fill="${C.mute}" stroke="${C.bg}" stroke-width="8" style="paint-order:stroke">RECORD 1</text>`;
+ b+=prompt(p,y,'SELECT * FROM about_me \\gx',C,fs);y+=22;
+ b+=recHead(p,y,ME.rec,Math.floor((W-2*p)/ch),C,fs);
  y+=22;
  const bx=p+ch*9,vx=p+ch*11,n=Math.floor((W-vx-p)/ch);let last=0,lastY=y;
  for(const [k,v] of ME.rec){
@@ -146,10 +148,11 @@ function pets(C,W){
  let b=img(ph?(W-iw)/2:W-p-iw),y=ph?14+ih+26:42;
  b+=prompt(p,y,'SELECT name FROM pets;',C,fs);y+=22;
  b+=tx(p,y,'ERROR:  permission denied for column "name"',{f:M,s:fs,c:C.bad});y+=34;
- b+=prompt(p,y,'SELECT breed, role, status FROM pets;',C,fs);y+=24;
- b+=`<line x1="${p}" x2="${ph?W-p:W-p-iw-16}" y1="${y-4}" y2="${y-4}" stroke="${C.edge}"/><text x="${p}" y="${y}" font-family="${M}" font-size="${fs-2}" fill="${C.mute}" stroke="${C.bg}" stroke-width="8" style="paint-order:stroke">RECORD 1</text>`;y+=22;
+ const PET=[['breed','Shetland sheepdog, blue merle'],['role','chief morale officer'],['status','just shredded a plastic bag, regrets nothing']];
+ b+=prompt(p,y,'SELECT breed, role, status FROM pets \\gx',C,fs);y+=22;
+ b+=recHead(p,y,PET,Math.floor(((ph?W-p:W-p-iw-16)-p)/ch),C,fs);y+=22;
  const bx=p+ch*7,vx=p+ch*9,n=Math.floor(((ph?W-p:W-p-iw-16)-vx)/ch);
- for(const [k,v] of [['breed','Shetland sheepdog, blue merle'],['role','chief morale officer'],['status','just shredded a plastic bag, regrets nothing']]){
+ for(const [k,v] of PET){
   b+=tx(p,y,k,{f:M,s:fs,c:C.dim})+tx(bx,y,'|',{f:M,s:fs,c:C.mute});
   for(const l of wrap(v,n)){b+=tx(vx,y,l,{f:M,s:fs,c:C.ink});y+=fs+6}
  }
