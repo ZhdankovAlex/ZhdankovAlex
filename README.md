@@ -28,7 +28,7 @@
   <source media="(prefers-color-scheme:dark) and (max-width:600px)" srcset="img/activity-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="img/activity-phone-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="img/activity-dark.svg">
-  <img src="img/activity-light.svg" width="100%" alt="GitHub contributions over recent weeks">
+  <img src="img/activity-light.svg" width="100%" alt="GitHub activity calendar showing daily contributions, total contributions, active days and contributions in the busiest week.">
 </picture>
 
 <picture>
